@@ -39,6 +39,8 @@ Open `http://127.0.0.1:8000/health` to confirm the API responds. Applying the mi
 4. Submit a report with `POST /api/v1/complaints` using a title, description, category, latitude, and longitude.
 5. Retrieve your reports with `GET /api/v1/complaints/my` or open one by ID with `GET /api/v1/complaints/{complaint_id}`.
 
+The report form accepts an optional JPEG, PNG, or WebP photo up to 5 MB. Photos are resized, stripped of metadata, and stored in PostgreSQL. The report owner, admins, and assigned staff can view them. Use fictional or consented photos in the demo.
+
 ## Try the admin and staff workflow
 
 From `backend`, apply the migrations and create one account for each role. The commands prompt for passwords.

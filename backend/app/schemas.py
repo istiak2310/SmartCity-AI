@@ -43,6 +43,7 @@ class ComplaintDetail(ComplaintCreate):
     id: UUID
     status: str
     created_at: datetime
+    has_photo: bool
 
 
 class WorkItem(ComplaintDetail):

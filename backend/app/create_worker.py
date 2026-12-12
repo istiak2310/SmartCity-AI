@@ -16,8 +16,12 @@ def main() -> None:
     parser.add_argument("email")
     parser.add_argument("name")
     args = parser.parse_args()
-    password = getpass("New password: ")
-    if password != getpass("Confirm password: "):
+    try:
+        password = getpass("New password: ")
+        confirmation = getpass("Confirm password: ")
+    except (KeyboardInterrupt, EOFError):
+        parser.exit(1, "\nAccount creation cancelled. Run the command again to retry.\n")
+    if password != confirmation:
         parser.exit(1, "Passwords do not match.\n")
     try:
         payload = Register(email=args.email, full_name=args.name, password=password)

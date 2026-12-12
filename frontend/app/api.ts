@@ -8,6 +8,7 @@ export type Report = {
   longitude: number;
   status: string;
   created_at: string;
+  has_photo: boolean;
 };
 
 export class ApiError extends Error {
@@ -21,11 +22,11 @@ export async function request<T>(
   { token, body, signal, method }: { token?: string; body?: object; signal?: AbortSignal; method?: "PATCH" } = {},
 ): Promise<T> {
   const headers = new Headers({ Accept: "application/json" });
-  if (body) headers.set("Content-Type", "application/json");
+  if (body && !(body instanceof FormData)) headers.set("Content-Type", "application/json");
   if (token) headers.set("Authorization", `Bearer ${token}`);
   const response = await fetch(`/api/v1${path}`, {
     method: method ?? (body ? "POST" : "GET"),
-    body: body ? JSON.stringify(body) : undefined,
+    body: body instanceof FormData ? body : body ? JSON.stringify(body) : undefined,
     headers,
     signal,
     cache: "no-store",

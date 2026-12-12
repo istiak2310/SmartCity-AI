@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { ApiError, errorMessage, request, type Report } from "./api";
+import { ReportPhoto } from "./report-photo";
 
 type WorkItem = Report & { assigned_staff_id: string | null };
 type StaffOption = { id: string; full_name: string };
@@ -23,7 +24,7 @@ export function History({ id, token }: { id: string; token: string }) {
       <li>Submitted</li>
       {updates.map((update) => (
         <li key={update.id}>
-          <span className="status">{update.new_status.replaceAll("_", " ")}</span>
+          <span className="status" data-status={update.new_status}>{update.new_status.replaceAll("_", " ")}</span>
           {" "}{update.note}
           <small>{new Date(update.created_at).toLocaleString()}</small>
         </li>
@@ -44,6 +45,7 @@ export function Workspace({
   const [busy, setBusy] = useState("");
   const [actionError, setActionError] = useState("");
   const [reload, setReload] = useState(0);
+  const [openId, setOpenId] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -107,10 +109,14 @@ export function Workspace({
           <ul className="reports">
             {items.map((item) => (
               <li key={item.id}>
-                <details>
-                  <summary><span>{item.title}</span><span className="status">{item.status.replaceAll("_", " ")}</span></summary>
+                <details name="work-report" onToggle={(event) => {
+                  if (event.currentTarget.open) setOpenId(item.id);
+                  else setOpenId((id) => id === item.id ? "" : id);
+                }}>
+                  <summary><span>{item.title}</span><span className="status" data-status={item.status}>{item.status.replaceAll("_", " ")}</span></summary>
                   <p className="report-description">{item.description}</p>
                   <p className="report-meta">{item.category} · {item.latitude}, {item.longitude}</p>
+                  {openId === item.id && item.has_photo && <ReportPhoto id={item.id} token={token} />}
                   {admin && item.assigned_staff_id && (
                     <p>Assigned to {staff.find((option) => option.id === item.assigned_staff_id)?.full_name ?? "staff"}</p>
                   )}
