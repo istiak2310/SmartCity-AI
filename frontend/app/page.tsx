@@ -181,7 +181,7 @@ export default function CitizenPortal() {
     <>
       <header className="site-header">
         <div className="shell header-content">
-          <a className="brand" href="/"><span className="brand-mark" aria-hidden="true" />SmartCity AI</a>
+          <a className="brand" href="/"><span className="brand-mark" aria-hidden="true" />Smart City AI</a>
           {profile && (
             <nav aria-label="SmartCity portal">
               {profile.role === "citizen" && (
@@ -277,6 +277,9 @@ export default function CitizenPortal() {
                             <p className="report-meta">{report.latitude}, {report.longitude}</p>
                             <p className="report-meta">Report ID {report.id}</p>
                             {historyId === report.id && report.has_photo && <ReportPhoto id={report.id} token={token} />}
+                            {historyId === report.id && report.has_resolution_photo && (
+                              <ReportPhoto id={report.id} token={token} kind="resolution" />
+                            )}
                             {historyId === report.id && <History id={report.id} token={token} />}
                           </details>
                         </li>

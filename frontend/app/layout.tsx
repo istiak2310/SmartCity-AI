@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import "./styles.css";
 
 export const metadata: Metadata = {
-  title: "SmartCity AI",
+  title: "Smart City AI",
   description: "Report and track issues in your neighborhood.",
 };
 

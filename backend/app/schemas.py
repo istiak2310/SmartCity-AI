@@ -44,10 +44,13 @@ class ComplaintDetail(ComplaintCreate):
     status: str
     created_at: datetime
     has_photo: bool
+    has_resolution_photo: bool
 
 
 class WorkItem(ComplaintDetail):
     assigned_staff_id: UUID | None
+    department_id: UUID | None
+    resolution_due_at: datetime | None
 
 
 class StaffOption(BaseModel):
@@ -55,10 +58,31 @@ class StaffOption(BaseModel):
 
     id: UUID
     full_name: str
+    department_id: UUID | None
+
+
+class DepartmentCreate(BaseModel):
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+
+
+class DepartmentDetail(DepartmentCreate):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    sla_hours: int | None
+
+
+class DepartmentSla(BaseModel):
+    sla_hours: Annotated[int, Field(strict=True, ge=1, le=720)] | None
+
+
+class StaffDepartment(BaseModel):
+    department_id: UUID | None
 
 
 class AssignComplaint(BaseModel):
     staff_id: UUID
+    department_id: UUID | None = None
 
 
 class ChangeStatus(BaseModel):

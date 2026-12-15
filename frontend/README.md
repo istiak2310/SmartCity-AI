@@ -1,4 +1,4 @@
-# SmartCity AI citizen portal
+# Smart City AI citizen portal
 
 Complete the [backend setup](../backend/README.md) and start FastAPI on port 8000. Open a separate PowerShell terminal in `frontend` and run:
 
