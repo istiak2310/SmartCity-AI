@@ -9,6 +9,7 @@ export type Report = {
   status: string;
   created_at: string;
   has_photo: boolean;
+  has_resolution_photo: boolean;
 };
 
 export class ApiError extends Error {

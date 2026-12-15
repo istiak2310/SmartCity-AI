@@ -1,4 +1,4 @@
-# SmartCity AI backend
+# Smart City AI backend
 
 From the `backend` directory in PowerShell, create a Python virtual environment and install dependencies.
 
@@ -52,3 +52,21 @@ From `backend`, apply the migrations and create one account for each role. The c
 ```
 
 Sign in to the frontend as the admin and assign a report. Sign in as staff, start work with a public note, then resolve the report with another note. The citizen who submitted it can see the changes by opening the report in **My Reports**.
+
+In **All reports**, open **Manage departments** to create a department and set a staff member’s membership. Open a submitted report, select its department, then choose a staff member from that department. Existing assignments remain with their assigned staff when membership changes. Reports and staff can remain without a department for the original workflow.
+
+Staff can attach an optional resolution photo when closing an in-progress task. The report owner, admins, and assigned staff can view it alongside the original photo. The status, public note, and resolution photo are saved together.
+
+In **Manage departments**, set a resolution target of 1–720 calendar hours. A deadline starts when a report without one is assigned to a department with a target. Policy changes and reassignments preserve saved deadlines. Admins can select **Overdue only** to find open reports past their deadline.
+
+## Run integration tests
+
+Create a dedicated PostgreSQL database named `smartcity_test` and grant ownership to your test database role. The test runner requires an explicit connection URL for a database whose name ends in `_test`. It applies migrations there and rolls back the data written by each test. Use a separate database from the app.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-test.txt
+$env:SMARTCITY_TEST_DATABASE_URL = 'postgresql+psycopg://test_role:YOUR_PASSWORD@127.0.0.1:5432/smartcity_test'
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+GitHub Actions provisions a fresh PostgreSQL service for the integration suite and runs the Next.js production build in a separate job.

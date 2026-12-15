@@ -7,7 +7,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.auth import DatabaseSession, current_user
-from app.models import Complaint, ComplaintPhoto, ComplaintUpdate, User
+from app.models import Complaint, ComplaintPhoto, ComplaintUpdate, ResolutionPhoto, User
 from app.photos import normalize_photo
 from app.schemas import ComplaintCreate, ComplaintDetail, StatusUpdate
 
@@ -62,10 +62,12 @@ def get_complaint_photo(
     complaint_id: UUID,
     user: Annotated[User, Depends(current_user)],
     session: DatabaseSession,
+    kind: Literal["original", "resolution"] = "original",
 ) -> Response:
+    photo = ResolutionPhoto if kind == "resolution" else ComplaintPhoto
     statement = (
-        select(ComplaintPhoto.content)
-        .join(Complaint, Complaint.id == ComplaintPhoto.complaint_id)
+        select(photo.content)
+        .join(Complaint, Complaint.id == photo.complaint_id)
         .where(Complaint.id == complaint_id)
     )
     if user.role == "citizen":

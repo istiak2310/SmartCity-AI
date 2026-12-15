@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
 
-export function ReportPhoto({ id, token }: { id: string; token: string }) {
+export function ReportPhoto({
+  id, token, kind = "original",
+}: { id: string; token: string; kind?: "original" | "resolution" }) {
   const [source, setSource] = useState("");
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
     let url = "";
-    fetch(`/api/v1/complaints/${id}/photo`, {
+    fetch(`/api/v1/complaints/${id}/photo?kind=${kind}`, {
       headers: { Authorization: `Bearer ${token}` },
       cache: "no-store",
       signal: controller.signal,
@@ -25,9 +27,13 @@ export function ReportPhoto({ id, token }: { id: string; token: string }) {
       controller.abort();
       if (url) URL.revokeObjectURL(url);
     };
-  }, [id, token]);
+  }, [id, token, kind]);
 
   if (failed) return <p role="status">Photo unavailable.</p>;
   if (!source) return <p role="status">Loading photo…</p>;
-  return <img className="report-photo" src={source} alt="Photo attached to this report" />;
+  const label = kind === "original" ? "Original report photo" : "Resolution photo";
+  return <figure className="report-photo-figure">
+    <img className="report-photo" src={source} alt={label} />
+    <figcaption>{label}</figcaption>
+  </figure>;
 }

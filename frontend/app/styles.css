@@ -82,9 +82,9 @@ legend { margin-bottom: 9px; }
 .reports { list-style: none; padding: 0; margin: 0; }
 .reports li { border-top: 1px solid var(--line); }
 .reports summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-block: 13px; cursor: pointer; font-weight: 650; }
-.reports summary span:first-child { overflow-wrap: anywhere; }
-.reports summary span:first-child::before { content: "+ "; color: var(--accent); }
-.reports details[open] summary span:first-child::before { content: "− "; }
+.reports summary > span:first-child { overflow-wrap: anywhere; }
+.reports summary > span:first-child::before { content: "+ "; color: var(--accent); }
+.reports details[open] summary > span:first-child::before { content: "− "; }
 .status { background: #e6f3ed; color: #145343; border-radius: 99px; padding: 4px 9px; font-size: .75rem; text-transform: capitalize; }
 .status[data-status="submitted"] { background: #edf0f8; color: #344568; }
 .status[data-status="assigned"] { background: #ede8fa; color: #53378b; }
@@ -95,9 +95,18 @@ legend { margin-bottom: 9px; }
 .empty-reports { padding: 18px; border: 1px dashed #a7beb4; border-radius: 10px; }
 .report-description { white-space: pre-wrap; overflow-wrap: anywhere; }
 .report-photo { display: block; max-width: 100%; max-height: 340px; border-radius: 8px; margin-block: 12px; object-fit: contain; }
+.report-photo-figure { margin: 12px 0; }
+.report-photo-figure figcaption { font-size: .82rem; color: var(--muted); }
 .report-meta { font-size: .82rem; overflow-wrap: anywhere; }
 .pagination { display: flex; gap: 8px; margin-top: 14px; }
 .work-form { max-width: 420px; margin-bottom: 16px; }
+.work-status { display: flex; flex-wrap: wrap; justify-content: end; gap: 4px; }
+.overdue-status { background: #fce8e8; color: #8a2635; }
+.overdue-filter { display: flex; align-items: center; margin-bottom: 14px; }
+.overdue-filter input { width: auto; }
+.department-management { margin-bottom: 18px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; }
+.department-management summary { cursor: pointer; font-weight: 650; }
+.department-management .filter-fields { align-items: start; margin-top: 14px; }
 .history { padding-inline-start: 20px; color: var(--muted); }
 .history li { border: 0; padding-block: 5px; overflow-wrap: anywhere; }
 .history small { display: block; margin-top: 4px; }
