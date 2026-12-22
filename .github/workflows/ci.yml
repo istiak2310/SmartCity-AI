@@ -66,9 +66,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: docker compose build
-      - run: docker compose up -d --no-build --wait
+      - run: docker compose up -d --no-build --wait --wait-timeout 180
       - run: curl --fail --retry 10 --retry-connrefused http://127.0.0.1:8100/ready
-      - run: curl --fail --retry 10 --retry-connrefused http://127.0.0.1:3000/
+      - run: curl --fail --retry 5 --retry-all-errors --retry-delay 2 --max-time 10 http://127.0.0.1:3000/
       - if: failure()
         run: docker compose logs --tail 100
       - if: always()

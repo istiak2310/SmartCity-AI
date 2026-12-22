@@ -21,5 +21,5 @@ if (-not (Test-Path -LiteralPath ".env.compose")) {
 }
 docker compose --env-file .env.compose build
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-docker compose --env-file .env.compose up -d
+docker compose --env-file .env.compose up -d --wait --wait-timeout 180
 exit $LASTEXITCODE
