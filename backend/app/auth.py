@@ -33,22 +33,21 @@ def unauthorized() -> HTTPException:
     return HTTPException(401, "Invalid credentials", headers={"WWW-Authenticate": "Bearer"})
 
 
+def token_user_id(token: str) -> UUID:
+    try:
+        claims = jwt.decode(token, signing_key(), algorithms=["HS256"], options={"require": ["sub", "exp"]})
+        return UUID(claims["sub"])
+    except (jwt.InvalidTokenError, ValueError):
+        raise unauthorized() from None
+
+
 def current_user(
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
     session: DatabaseSession,
 ) -> User:
     if credentials is None:
         raise unauthorized()
-    try:
-        claims = jwt.decode(
-            credentials.credentials,
-            signing_key(),
-            algorithms=["HS256"],
-            options={"require": ["sub", "exp"]},
-        )
-        user_id = UUID(claims["sub"])
-    except (jwt.InvalidTokenError, ValueError):
-        raise unauthorized() from None
+    user_id = token_user_id(credentials.credentials)
     user = session.get(User, user_id)
     if user is None:
         raise unauthorized()

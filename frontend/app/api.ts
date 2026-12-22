@@ -10,6 +10,8 @@ export type Report = {
   created_at: string;
   has_photo: boolean;
   has_resolution_photo: boolean;
+  priority: string | null;
+  has_video: boolean;
 };
 
 export class ApiError extends Error {
@@ -25,12 +27,19 @@ export async function request<T>(
   const headers = new Headers({ Accept: "application/json" });
   if (body && !(body instanceof FormData)) headers.set("Content-Type", "application/json");
   if (token) headers.set("Authorization", `Bearer ${token}`);
+  const timeout = AbortSignal.timeout(30_000);
+  const requestSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
   const response = await fetch(`/api/v1${path}`, {
     method: method ?? (body ? "POST" : "GET"),
     body: body instanceof FormData ? body : body ? JSON.stringify(body) : undefined,
     headers,
-    signal,
+    signal: requestSignal,
     cache: "no-store",
+  }).catch((failure) => {
+    if (timeout.aborted && !signal?.aborted) {
+      throw new ApiError(504, "The report service took too long to respond. Please try again.");
+    }
+    throw failure;
   });
   if (!response.ok) {
     const error = await response.json().catch(() => null);

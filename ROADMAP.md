@@ -1,5 +1,14 @@
 # Smart City AI Roadmap
 
+## Implementation status
+
+All eight milestones have local implementations. The API integration suite, migrations, production frontend build and TypeScript checks have passed. The following items remain for production release:
+
+- Evaluate image classification, duplicate detection and forecasts on representative labeled city data.
+- Deploy to an authorized staging environment and run smoke tests and monitoring checks. A local backup restore rehearsal has succeeded.
+
+The [implementation notes](docs/implementation-notes.md) describe the actual technology decisions, model evaluation and current limitations. The [deployment guide](docs/deployment-guide.md) describes local container and production setup.
+
 Keep one FastAPI backend and one Next.js frontend. Use PostgreSQL as the source of truth. Introduce domain modules through the existing routers and transactions, preserving versioned API behavior and existing records. Create new tables or extensions when an accepted feature needs them.
 
 | Milestone | Depends on | Deliverables | Acceptance checks |

@@ -53,11 +53,43 @@ From `backend`, apply the migrations and create one account for each role. The c
 
 Sign in to the frontend as the admin and assign a report. Sign in as staff, start work with a public note, then resolve the report with another note. The citizen who submitted it can see the changes by opening the report in **My Reports**.
 
-In **All reports**, open **Manage departments** to create a department and set a staff member’s membership. Open a submitted report, select its department, then choose a staff member from that department. Existing assignments remain with their assigned staff when membership changes. Reports and staff can remain without a department for the original workflow.
+Open **Departments** to create a department and set a staff member’s membership. In **All reports**, open a submitted report, select its department, then choose a staff member from that department. Existing assignments remain with their assigned staff when membership changes. Reports and staff can remain without a department for the original workflow.
 
 Staff can attach an optional resolution photo when closing an in-progress task. The report owner, admins, and assigned staff can view it alongside the original photo. The status, public note, and resolution photo are saved together.
 
 In **Manage departments**, set a resolution target of 1–720 calendar hours. A deadline starts when a report without one is assigned to a department with a target. Policy changes and reassignments preserve saved deadlines. Admins can select **Overdue only** to find open reports past their deadline.
+
+**Notifications** lists new reports for administrators, task assignments for staff, and assignment and status updates for citizens. Each event is saved in the same transaction as its report change. The portal refreshes the unread count every 15 seconds. Users can mark individual notifications or the entire inbox as read.
+
+## AI-assisted category suggestions
+
+Enter a report title and description and select **Suggest category with AI**. The local English-language Naive Bayes model learns word frequencies from 50 synthetic labeled examples across five civic categories. It returns a suggestion only when it passes its score and margin thresholds. The citizen can apply it or choose a category manually. Administrators can independently analyze a saved report before assignment. Neither endpoint updates the submitted category or official workflow.
+
+The model version is `civic-text-nb-v1`. Scores are relative model estimates and have not been calibrated on real local complaints. The held-out synthetic examples are regression checks, and a labeled field dataset is needed to measure real-world accuracy. Short, unfamiliar, mixed-category, and non-English reports may receive no suggestion or an incorrect one.
+
+## Semantic duplicate detection
+
+After installing the backend requirements, download the pinned MiniLM model once from the backend directory.
+
+```powershell
+.\.venv\Scripts\python.exe -m app.embedding_model
+```
+
+The model is cached in `backend/.models/minilm` and inference runs on the local CPU. The quantized ONNX model targets x86-64 systems with AVX2. The app keeps report text local during inference.
+
+Install image and assistant models and start the background worker in a separate terminal:
+
+```powershell
+.\.venv\Scripts\python.exe -m app.vision
+.\.venv\Scripts\python.exe -m app.local_llm
+.\.venv\Scripts\python.exe -m app.worker
+```
+
+The worker runs image and text analysis and SLA escalation. Administrators review AI suggestions and accept or edit category and priority. The city assistant searches department documents or runs authorized read-only queries. See the [implementation notes](../docs/implementation-notes.md) for model evaluation and data requirements.
+
+When a citizen submits a report, the duplicate check compares the draft against their own open reports within 250 meters. A likely match prompts the citizen to review or submit anyway. Admins can check a saved report against nearby open reports across citizens. The search examines the 50 closest candidates and returns up to five with cosine similarity of at least 0.70. These thresholds are an initial baseline and require evaluation against labeled field data. Results do not merge reports or alter their status.
+
+Model source: [sentence-transformers/all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), Apache 2.0 license, pinned revision `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`.
 
 ## Run integration tests
 

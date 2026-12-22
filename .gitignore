@@ -7,3 +7,7 @@
 **/.env.local
 **/next-env.d.ts
 **/*.tsbuildinfo
+**/.models/
+.env.compose
+**/.backups/
+**/.runtime/

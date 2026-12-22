@@ -1,0 +1,60 @@
+services:
+  database:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: smartcity
+      POSTGRES_PASSWORD: ${SMARTCITY_DB_PASSWORD:?Set SMARTCITY_DB_PASSWORD}
+      POSTGRES_DB: smartcity
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U smartcity -d smartcity"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: ./backend
+    image: smartcity-ai-api
+    platform: linux/amd64
+    environment:
+      DATABASE_URL: postgresql+psycopg://smartcity:${SMARTCITY_DB_PASSWORD}@database:5432/smartcity
+      JWT_SECRET: ${SMARTCITY_JWT_SECRET:?Set SMARTCITY_JWT_SECRET}
+    ports:
+      - "127.0.0.1:8100:8000"
+    depends_on:
+      database:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/ready', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  worker:
+    image: smartcity-ai-api
+    platform: linux/amd64
+    command: ["python", "-m", "app.worker"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://smartcity:${SMARTCITY_DB_PASSWORD}@database:5432/smartcity
+      JWT_SECRET: ${SMARTCITY_JWT_SECRET}
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        SMARTCITY_API_ORIGIN: http://api:8000
+    environment:
+      SMARTCITY_API_ORIGIN: http://api:8000
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  postgres-data:

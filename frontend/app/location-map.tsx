@@ -15,6 +15,7 @@ export default function LocationMap({ latitude, longitude, onSelect }: Props) {
   const mapRef = useRef<Map>(null);
   const marker = useRef<CircleMarker>(null);
   const [tilesFailed, setTilesFailed] = useState(false);
+  const [locationError, setLocationError] = useState("");
 
   useEffect(() => {
     if (!container.current) return;
@@ -52,7 +53,7 @@ export default function LocationMap({ latitude, longitude, onSelect }: Props) {
     }
     if (marker.current) marker.current.setLatLng([lat, lng]);
     else marker.current = circleMarker([lat, lng], {
-      color: "#fff", fillColor: "#11604c", fillOpacity: 1, radius: 8, weight: 3, interactive: false,
+      color: "#081118", fillColor: "#60e5bc", fillOpacity: 1, radius: 9, weight: 3, interactive: false,
     }).addTo(instance);
   }, [latitude, longitude, onSelect]);
 
@@ -60,6 +61,16 @@ export default function LocationMap({ latitude, longitude, onSelect }: Props) {
     <>
       <p className="field-help" id="map-help">Click the map or enter coordinates below. Use arrow keys to pan when the map has focus.</p>
       <div className="location-map" ref={container} role="region" aria-label="Report location map" aria-describedby="map-help" />
+      <button type="button" className="secondary map-center" onClick={() => {
+        setLocationError("");
+        if (!navigator.geolocation) { setLocationError("Geolocation is unavailable in this browser."); return; }
+        navigator.geolocation.getCurrentPosition(({ coords }) => {
+          onSelect(coords.latitude.toFixed(6), coords.longitude.toFixed(6));
+          mapRef.current?.setView([coords.latitude, coords.longitude], 16);
+        }, () => setLocationError("Could not access your location. Select a point on the map or enter coordinates."),
+        { timeout: 10000 });
+      }}>Use my current location</button>
+      {locationError && <p role="status" className="field-help">{locationError}</p>}
       {tilesFailed ? (
         <p className="field-help" role="status">Some map tiles couldn’t load. You can enter coordinates below.</p>
       ) : (
